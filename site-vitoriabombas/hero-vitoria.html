@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vitória Solar | Poço + Energia Solar Off-Grid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Archivo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   VITÓRIA SOLAR — HERO 3D INTERATIVO
+   Tudo em HTML + CSS 3D + JS puro. Sem bibliotecas.
+   ============================================================ */
+:root{
+  --azul:#1d3fa8;        /* azul royal do logo */
+  --azul-esc:#0c1a45;
+  --azul-noite:#081233;
+  --azul-claro:#5cc8ff;  /* detalhe azul-claro do logo */
+  --sol:#ffb020;
+  --terra:#7a5230;
+  --madeira:#8a5a2b;
+  --creme:#f5ecdc;
+  --txt:#e9eefb;
+  --txt-2:#a9b6d8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Archivo',system-ui,sans-serif;background:var(--azul-noite);color:var(--txt);overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+
+/* ---------- barra de progresso + brilho do cursor ---------- */
+.scroll-progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:100;
+  background:linear-gradient(90deg,var(--azul-claro),var(--sol))}
+.cursor-glow{position:fixed;width:420px;height:420px;border-radius:50%;pointer-events:none;z-index:1;
+  transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,176,32,.10),transparent 65%)}
+
+/* ---------- header ---------- */
+.site-header{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+  padding:18px 5vw;transition:background .3s,box-shadow .3s}
+.site-header.scrolled{background:rgba(8,18,51,.92);backdrop-filter:blur(8px);box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Zilla Slab',serif;font-size:1.35rem;font-weight:700}
+/* aproximação do logo — troque por <img src="logo.png"> */
+.logo-mark{width:40px;height:40px;border-radius:9px;background:var(--azul);display:grid;place-items:center;position:relative;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.15)}
+.logo-mark::before{content:"V";color:#fff;font-weight:700;font-size:1.4rem;line-height:1}
+.logo-mark::after{content:"";position:absolute;right:8px;top:8px;width:7px;height:7px;border-radius:50%;background:var(--azul-claro)}
+.logo small{display:block;font-family:'Archivo';font-size:.68rem;font-weight:500;color:var(--txt-2);letter-spacing:.12em;text-transform:uppercase}
+.header-cta{padding:10px 18px;border-radius:999px;background:#25d366;color:#06301a;font-weight:700;font-size:.92rem}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:2vw;
+  padding:120px 5vw 80px;overflow:hidden;
+  background:
+    radial-gradient(900px 500px at 80% 10%,rgba(255,176,32,.16),transparent 60%),
+    radial-gradient(700px 600px at 10% 90%,rgba(29,63,168,.45),transparent 60%),
+    linear-gradient(180deg,var(--azul-esc),var(--azul-noite))}
+.hero-energy-canvas{position:absolute;inset:0;pointer-events:none;z-index:0}
+.hero-copy,.hero-3d{position:relative;z-index:2;min-width:0}
+
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;font-size:.8rem;font-weight:500;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--azul-claro);border:1px solid rgba(92,200,255,.35);background:rgba(92,200,255,.08)}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--sol);box-shadow:0 0 10px var(--sol);animation:blink 2s infinite}
+.hero h1{font-family:'Zilla Slab',serif;font-size:clamp(2.4rem,5vw,4.3rem);line-height:1.02;margin:22px 0 18px;letter-spacing:-.01em}
+.hero h1 em{font-style:normal;color:var(--sol);position:relative}
+.hero h1 em::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:8px;background:rgba(255,176,32,.22);z-index:-1;border-radius:4px}
+.hero p.lead{font-size:1.12rem;line-height:1.6;color:var(--txt-2);max-width:540px}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:16px 26px;border-radius:12px;font-weight:700;font-size:1rem;
+  transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-wa{background:#25d366;color:#06301a;box-shadow:0 10px 30px rgba(37,211,102,.3)}
+.btn-ghost{border:1.5px solid rgba(255,255,255,.25);color:#fff}
+.trust{display:flex;flex-wrap:wrap;gap:22px;margin-top:34px;font-size:.92rem;color:var(--txt-2)}
+.trust b{color:#fff}
+.trust span::before{content:"✓";color:var(--sol);font-weight:700;margin-right:7px}
+
+/* ============================================================
+   CENA 3D
+   .hero-3d  → só escala (responsivo)
+   .stage    → dá a perspectiva
+   .scene    → gira com o mouse (preserve-3d)
+   Chão no y = 300px. Cada objeto usa --x/--z para se posicionar.
+   ============================================================ */
+.hero-3d{display:flex;justify-content:center;align-items:center;height:520px}
+.hero-3d .hint{position:absolute;bottom:-28px;left:50%;transform:translateX(-50%);font-size:.78rem;color:var(--txt-2);
+  letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.stage{flex-shrink:0;width:520px;height:440px;perspective:1300px;transform:scale(var(--s,1))}
+.scene{position:relative;width:100%;height:100%;transform-style:preserve-3d;
+  transform:rotateX(-16deg) rotateY(-24deg);--rx:-16;--ry:-24}
+.scene *{transform-style:preserve-3d}
+.scene > *, .p3d{position:absolute}
+
+/* chão de terra + grama */
+.ground{left:10px;top:125px;width:500px;height:350px;border-radius:24px;transform:rotateX(90deg);
+  background:
+    radial-gradient(circle at 50% 50%,rgba(255,176,32,.12),transparent 60%),
+    radial-gradient(120px 80px at 22% 70%,#4f7a32,transparent 70%),
+    radial-gradient(140px 90px at 80% 30%,#4a7330,transparent 70%),
+    linear-gradient(135deg,#6b4a2b,#8a6338 45%,#5d3f24);
+  box-shadow:0 0 0 6px rgba(0,0,0,.15),0 0 80px rgba(255,176,32,.12)}
+.ground::after{content:"";position:absolute;inset:0;border-radius:inherit;opacity:.35;
+  background:repeating-linear-gradient(115deg,transparent 0 14px,rgba(0,0,0,.18) 14px 16px)}
+
+/* cerca de madeira no fundo */
+.fence{left:40px;top:262px;width:440px;height:38px;transform:translateZ(-160px)}
+.fence .post{position:absolute;bottom:0;width:7px;height:38px;background:linear-gradient(90deg,#6e4520,#9b6a37);border-radius:2px}
+.fence .rail{position:absolute;left:0;right:0;height:5px;background:linear-gradient(#a8743e,#6e4520);border-radius:2px}
+
+/* sol */
+.sun{left:400px;top:-30px;width:90px;height:90px;transform:translateZ(-140px)}
+.sun-core{position:absolute;inset:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3c4,#ffc542 45%,#ff8a00);
+  box-shadow:0 0 40px #ffb020,0 0 90px rgba(255,138,0,.6);animation:pulse 3.2s ease-in-out infinite}
+.sun-rays{position:absolute;inset:-26px;border-radius:50%;animation:spin 22s linear infinite;
+  background:repeating-conic-gradient(rgba(255,197,66,.55) 0 4deg,transparent 4deg 22deg);
+  -webkit-mask:radial-gradient(circle,transparent 46%,#000 47%,#000 62%,transparent 70%);
+          mask:radial-gradient(circle,transparent 46%,#000 47%,#000 62%,transparent 70%)}
+
+/* painéis solares */
+.pole{left:116px;top:215px;width:9px;height:85px;transform:translateZ(70px);background:linear-gradient(90deg,#6b7a90,#c9d3e0,#6b7a90);border-radius:3px}
+.pole.b{left:196px}
+.array{left:60px;top:95px;width:210px;height:124px;transform-origin:50% 100%;transform:translateZ(70px) rotateX(52deg);
+  display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:5px;border-radius:6px;
+  background:linear-gradient(#c9d3e0,#7d8aa0);box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+.panel{position:relative;overflow:hidden;border-radius:3px;animation:panel-glow 3.2s ease-in-out infinite;animation-delay:var(--d,0s);
+  background:
+    repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),rgba(180,210,255,.35) calc(25% - 1px) 25%),
+    repeating-linear-gradient(0deg,transparent 0 calc(33.3% - 1px),rgba(180,210,255,.35) calc(33.3% - 1px) 33.3%),
+    linear-gradient(160deg,#2a56c9,#13307f 55%,#0b1d55)}
+.panel::after{content:"";position:absolute;top:-50%;left:-80%;width:50%;height:200%;transform:rotate(20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:glare 5s ease-in-out infinite;animation-delay:var(--d,0s)}
+
+/* ===== CABOS DE ENERGIA (pulsos amarelos) — ligam tudo num sistema =====
+   controlador (no poste do painel) → bomba do poço   |   controlador → refletor */
+.cable{top:297px;height:4px;transform-origin:0 50%;border-radius:2px;
+  background:repeating-linear-gradient(90deg,var(--sol) 0 8px,transparent 8px 22px);background-size:22px 100%;
+  animation:flow-x .6s linear infinite;filter:drop-shadow(0 0 4px var(--sol))}
+.cable.c1{left:200px;width:94px;transform:translateZ(70px) rotateY(64.8deg) rotateX(90deg)}
+.cable.c2{left:200px;width:275px;transform:translateZ(70px) rotateY(10.5deg) rotateX(90deg);animation-duration:.9s}
+.cable.c3{left:200px;top:258px;width:4px;height:40px;transform:translateZ(72px);
+  background:repeating-linear-gradient(0deg,var(--sol) 0 6px,transparent 6px 14px);background-size:100% 14px;animation:flow-y2 .5s linear infinite}
+
+/* controlador solar preso no poste */
+.ctrl{left:184px;top:236px;width:32px;height:24px;transform:translateZ(76px);border-radius:4px;
+  background:linear-gradient(#e7ecf3,#9aa6b8);box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.ctrl::before{content:"";position:absolute;left:5px;top:5px;width:14px;height:8px;border-radius:2px;background:#0d2a4a;
+  box-shadow:inset 0 0 0 1px #5cc8ff,0 0 6px rgba(92,200,255,.6)}
+.ctrl::after{content:"";position:absolute;right:5px;top:6px;width:5px;height:5px;border-radius:50%;background:#38ff8b;
+  box-shadow:0 0 8px #38ff8b;animation:blink 1.4s infinite}
+
+/* ===== POÇO ARTESIANO: laje de concreto + tubo de revestimento + cabeçote ===== */
+.slab{left:212px;top:272px;width:52px;height:52px;transform:translateZ(-15px) rotateX(90deg);border-radius:3px;
+  background:linear-gradient(135deg,#b9b4aa,#8f8a80);box-shadow:inset 0 0 0 2px rgba(0,0,0,.15)}
+.wellhead{left:223px;top:250px;width:30px;height:50px;transform:translateZ(-15px) rotateY(calc(var(--ry) * -1deg))}
+.wellhead .tubo{position:absolute;left:8px;top:8px;width:14px;height:42px;
+  background:linear-gradient(90deg,#5f6b7a,#dfe6ee 40%,#8a96a6 70%,#4f5a68);border-radius:2px}
+.wellhead .cap{position:absolute;left:2px;top:2px;width:26px;height:9px;border-radius:3px;
+  background:linear-gradient(#3d86e8,#163f8f);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.wellhead .cap::after{content:"";position:absolute;left:50%;top:-6px;width:6px;height:6px;margin-left:-3px;border-radius:50%;
+  background:#38ff8b;box-shadow:0 0 8px #38ff8b;animation:blink 1.4s infinite}
+.wellhead .gauge{position:absolute;left:1px;top:18px;width:9px;height:9px;border-radius:50%;background:#f4f6f9;border:2px solid #4f5a68}
+
+/* canos com água correndo */
+.pipe{background:#d9e3ef;border-radius:3px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.pipe::after{content:"";position:absolute;inset:1px;border-radius:2px;
+  background:repeating-linear-gradient(90deg,var(--azul-claro) 0 10px,#2f8fe0 10px 20px);background-size:20px 100%;animation:flow-x .5s linear infinite}
+.pipe.h{left:244px;top:262px;width:44px;height:7px;transform:translateZ(-15px)}
+.pipe.v{left:283px;top:150px;width:7px;height:119px;transform:translateZ(-15px)}
+.pipe.v::after{background:repeating-linear-gradient(0deg,var(--azul-claro) 0 10px,#2f8fe0 10px 20px);background-size:100% 20px;animation:flow-y .5s linear infinite}
+.pipe.t{left:283px;top:146px;width:24px;height:7px;transform:translateZ(-15px)}
+
+/* ===== TORRE DE ALUMÍNIO + caixa d'água ===== */
+.tower-top{left:300px;top:135px;width:110px;height:110px;transform:translateZ(-15px) rotateX(90deg);border-radius:3px;
+  background:
+    repeating-linear-gradient(45deg,transparent 0 6px,rgba(255,255,255,.35) 6px 8px,transparent 8px 14px),
+    repeating-linear-gradient(-45deg,transparent 0 6px,rgba(0,0,0,.12) 6px 8px,transparent 8px 14px),
+    linear-gradient(135deg,#dfe5ec,#9ea9b6);
+  box-shadow:inset 0 0 0 3px #b9c3cf}
+.leg{top:190px;width:7px;height:110px;border-radius:2px;
+  background:linear-gradient(90deg,#7d8896,#f2f5f8 45%,#a9b3bf 70%,#6d7784)}
+.leg.a{left:304px;transform:translateZ(36px)}  .leg.b{left:398px;transform:translateZ(36px)}
+.leg.c{left:304px;transform:translateZ(-66px)} .leg.d{left:398px;transform:translateZ(-66px)}
+.brace{left:308px;top:220px;width:94px;height:3px;background:linear-gradient(#eef2f6,#8e99a7);transform:translateZ(36px) rotate(28deg)}
+.brace.b2{transform:translateZ(36px) rotate(-28deg)}
+.brace.b3{left:304px;top:250px;width:101px;transform:translateZ(36px)}
+
+/* ===== REFLETOR SOLAR: poste + mini painel + luminária + facho de luz ===== */
+.lpole{left:466px;top:140px;width:6px;height:160px;transform:translateZ(20px);border-radius:3px;
+  background:linear-gradient(90deg,#6d7784,#eef2f6 45%,#8e99a7)}
+.lpanel{left:449px;top:104px;width:40px;height:28px;transform-origin:50% 100%;transform:translateZ(20px) rotateX(55deg);border-radius:2px;
+  background:repeating-linear-gradient(90deg,transparent 0 9px,rgba(180,210,255,.4) 9px 10px),linear-gradient(160deg,#2a56c9,#0b1d55);
+  box-shadow:0 0 0 2px #c9d3e0}
+.lhead{left:436px;top:146px;width:36px;height:18px;transform:translateZ(22px) rotate(-18deg);border-radius:4px;
+  background:linear-gradient(#3a4250,#1c222c);box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.lhead::after{content:"";position:absolute;left:4px;right:4px;bottom:3px;height:7px;border-radius:2px;
+  background:#fffbe8;box-shadow:0 0 14px 4px rgba(255,244,200,.9),0 0 40px 10px rgba(255,230,150,.45);animation:lamp 4s ease-in-out infinite}
+.beam{left:330px;top:158px;width:140px;height:142px;transform:translateZ(60px);pointer-events:none;
+  clip-path:polygon(78% 0,92% 0,100% 100%,0 100%);
+  background:linear-gradient(180deg,rgba(255,244,200,.45),rgba(255,236,170,.08) 85%,transparent);animation:lamp 4s ease-in-out infinite}
+.lightpool{left:330px;top:238px;width:170px;height:120px;border-radius:50%;transform:translateZ(110px) rotateX(90deg);
+  background:radial-gradient(ellipse,rgba(255,240,190,.45),rgba(255,230,160,.12) 55%,transparent 72%);animation:lamp 4s ease-in-out infinite}
+
+.tank{left:305px;top:98px;width:100px;height:92px;transform:translateZ(-15px) rotateY(calc(var(--ry) * -1deg))}
+.tank-body{position:absolute;inset:0;border-radius:10px 10px 14px 14px;overflow:hidden;
+  background:linear-gradient(90deg,#163f8f,#3d86e8 35%,#7cc4ff 48%,#2a63c4 70%,#132f6e)}
+.tank-body::before{content:"";position:absolute;left:0;right:0;top:30%;height:3px;background:rgba(255,255,255,.25);box-shadow:0 26px 0 rgba(255,255,255,.18)}
+.tank-lid{position:absolute;left:-2px;right:-2px;top:-12px;height:24px;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 40%,#5aa2ff,#1f4fa6);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.tank-lid::after{content:"";position:absolute;left:40%;right:40%;top:6px;height:8px;border-radius:50%;background:#173f8a}
+.tank-level{position:absolute;left:10px;right:10px;bottom:10px;height:10px;border-radius:5px;background:rgba(0,0,0,.25);overflow:hidden}
+.tank-level i{position:absolute;inset:0;width:0;background:linear-gradient(90deg,var(--azul-claro),#bff0ff);animation:fill 6s ease-in-out infinite}
+
+/* etiquetas flutuantes (ficam de frente pra câmera) */
+.tag{white-space:nowrap;padding:8px 12px;border-radius:10px;font-size:.78rem;font-weight:700;
+  background:rgba(8,18,51,.82);border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 24px rgba(0,0,0,.35);
+  transform:translateZ(var(--tz)) rotateY(calc(var(--ry) * -1deg)) rotateX(calc(var(--rx) * -1deg));
+  animation:bob 4s ease-in-out infinite;animation-delay:var(--d,0s)}
+.tag b{color:var(--sol)}
+.tag.t1{left:30px;top:40px;--tz:110px}
+.tag.t2{left:215px;top:170px;--tz:90px;--d:1.3s}
+.tag.t2 b,.tag.t4 b{color:var(--azul-claro)}
+.tag.t4{left:420px;top:70px;--tz:30px;--d:2s}
+.tag.t4 b{color:#ffe9a6}
+.tag.t3{left:300px;top:30px;--tz:0px;--d:.7s}
+.tag.t3 b{color:var(--azul-claro)}
+
+/* ---------- keyframes ---------- */
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.07);box-shadow:0 0 55px #ffb020,0 0 120px rgba(255,138,0,.7)}}
+@keyframes panel-glow{50%{filter:brightness(1.25) saturate(1.15)}}
+@keyframes glare{0%,55%{left:-80%}85%,100%{left:140%}}
+@keyframes flow-x{to{background-position:22px 0}}
+@keyframes flow-y{to{background-position:0 -20px}}
+@keyframes flow-y2{to{background-position:0 14px}}
+@keyframes lamp{50%{opacity:.75}}
+@keyframes fill{0%{width:15%}70%,100%{width:92%}}
+@keyframes blink{50%{opacity:.35}}
+@keyframes bob{50%{margin-top:-8px}}
+
+/* ---------- faixa de números ---------- */
+.stats{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,.08);
+  border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)}
+.stat{background:var(--azul-noite);padding:34px 20px;text-align:center}
+.stat .num{font-family:'Zilla Slab',serif;font-size:2.6rem;color:#fff}
+.stat .num.sol{color:var(--sol)}
+.stat p{color:var(--txt-2);font-size:.9rem;margin-top:4px}
+
+/* ---------- cards de público (inclinam no hover) ---------- */
+.publico{position:relative;z-index:2;padding:90px 5vw;background:linear-gradient(180deg,var(--azul-noite),#0b1838)}
+.publico h2{font-family:'Zilla Slab',serif;font-size:clamp(1.8rem,3.4vw,2.6rem);text-align:center;margin-bottom:12px}
+.publico > p{text-align:center;color:var(--txt-2);margin-bottom:46px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;max-width:1150px;margin:0 auto}
+.card{padding:30px 26px;border-radius:18px;background:linear-gradient(160deg,rgba(29,63,168,.35),rgba(12,26,69,.6));
+  border:1px solid rgba(255,255,255,.1);transition:transform .35s,box-shadow .35s;will-change:transform}
+.card.is-tilting{transition:transform .08s,box-shadow .08s}
+.card .ico{font-size:2rem;margin-bottom:14px}
+.card h3{font-family:'Zilla Slab',serif;font-size:1.4rem;margin-bottom:8px}
+.card p{color:var(--txt-2);line-height:1.55;font-size:.96rem}
+.card a{display:inline-block;margin-top:16px;color:var(--sol);font-weight:700}
+
+/* ---------- animações de entrada ---------- */
+.fade-up{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s ease}
+.scale-in{opacity:0;transform:scale(.92);transition:opacity 1s ease,transform 1s ease}
+.fade-up.visible,.scale-in.visible{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}.d4{transition-delay:.4s}
+
+/* ---------- responsivo ---------- */
+@media (max-width:1100px){.stage{--s:.85}}
+@media (max-width:900px){
+  .hero{grid-template-columns:minmax(0,1fr);text-align:center;padding-top:110px}
+  .hero p.lead{margin:0 auto}.hero-ctas,.trust{justify-content:center}
+  .hero-3d{height:420px;order:-1;margin-top:-10px}.stage{--s:.75}
+  .stats{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:1fr}
+  .hero-3d .hint{display:none}
+}
+@media (max-width:480px){.stage{--s:.6}.hero-3d{height:330px}.header-cta{display:none}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .fade-up,.scale-in{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header" id="site-header">
+  <a href="#" class="logo"><span class="logo-mark"></span><span>Vitória Solar<small>Poços · Energia off-grid</small></span></a>
+  <a href="#" class="header-cta js-wa">WhatsApp</a>
+</header>
+
+<section class="hero" id="hero">
+  <canvas class="hero-energy-canvas" id="hero-energy"></canvas>
+
+  <div class="hero-copy">
+    <h1 class="fade-up d1">Água do seu poço,<br><em>bombeada pelo sol.</em></h1>
+    <p class="lead fade-up d2">Perfuramos o poço, instalamos a bomba solar e entregamos tudo funcionando, sem depender da rede elétrica e sem conta de luz para bombear. Para fazenda, empresa e prefeitura.</p>
+    <div class="hero-ctas fade-up d3">
+      <a href="#" class="btn btn-wa js-wa">💬 Pedir orçamento no WhatsApp</a>
+      <a href="#publico" class="btn btn-ghost">Ver para quem é →</a>
+    </div>
+    <div class="trust fade-up d4">
+      <span><b>10 anos</b> de experiência</span>
+      <span>Parcelado no <b>cartão</b></span>
+      <span>Desconto no <b>Pix</b></span>
+    </div>
+  </div>
+
+  <div class="hero-3d scale-in" id="hero-3d-wrap" aria-hidden="true">
+    <div class="stage">
+      <div class="scene" id="scene">
+        <div class="ground"></div>
+
+        <div class="fence">
+          <div class="rail" style="top:8px"></div><div class="rail" style="top:22px"></div>
+          <div class="post" style="left:0"></div><div class="post" style="left:14%"></div><div class="post" style="left:28%"></div>
+          <div class="post" style="left:42%"></div><div class="post" style="left:56%"></div><div class="post" style="left:70%"></div>
+          <div class="post" style="left:84%"></div><div class="post" style="right:0"></div>
+        </div>
+
+        <div class="sun"><div class="sun-rays"></div><div class="sun-core"></div></div>
+
+        <div class="pole"></div><div class="pole b"></div>
+        <div class="array">
+          <div class="panel" style="--d:0s"></div><div class="panel" style="--d:.15s"></div><div class="panel" style="--d:.3s"></div>
+          <div class="panel" style="--d:.45s"></div><div class="panel" style="--d:.6s"></div><div class="panel" style="--d:.75s"></div>
+        </div>
+        <div class="ctrl"></div>
+        <div class="cable c1"></div><div class="cable c2"></div><div class="cable c3"></div>
+
+        <div class="slab"></div>
+        <div class="wellhead"><div class="tubo"></div><div class="cap"></div><div class="gauge"></div></div>
+        <div class="pipe h"></div><div class="pipe v"></div><div class="pipe t"></div>
+
+        <div class="leg c"></div><div class="leg d"></div>
+        <div class="tower-top"></div>
+        <div class="leg a"></div><div class="leg b"></div>
+        <div class="brace"></div><div class="brace b2"></div><div class="brace b3"></div>
+        <div class="tank"><div class="tank-body"><div class="tank-level"><i></i></div></div><div class="tank-lid"></div></div>
+
+        <div class="lightpool"></div>
+        <div class="lpole"></div><div class="lpanel"></div><div class="lhead"></div><div class="beam"></div>
+
+        <div class="tag t1">☀️ <b>Energia</b> do sol</div>
+        <div class="tag t2">🛠️ <b>Poço</b> artesiano</div>
+        <div class="tag t3">💧 <b>Água</b> o dia todo</div>
+        <div class="tag t4">💡 <b>Refletor</b> solar</div>
+      </div>
+    </div>
+    <span class="hint">↔ mova o cursor</span>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="stat fade-up"><div class="num counter" data-target="10" data-suffix="+">0</div><p>anos de experiência</p></div>
+  <div class="stat fade-up d1"><div class="num counter" data-target="3">0</div><p>estados atendidos</p></div>
+  <div class="stat fade-up d2"><div class="num sol counter" data-target="100" data-suffix="%">0</div><p>off-grid, sem rede</p></div>
+  <div class="stat fade-up d3"><div class="num">R$&nbsp;0</div><p>de luz para bombear</p></div>
+</section>
+
+<section class="publico" id="publico">
+  <h2 class="fade-up">Um projeto para cada necessidade</h2>
+  <p class="fade-up d1">Poço, bomba, energia solar e instalação. Tudo com uma empresa só.</p>
+  <div class="cards">
+    <div class="card fade-up" data-tilt>
+      <div class="ico">🐄</div><h3>Produtor rural</h3>
+      <p>Água para gado, irrigação e casa sede, mesmo onde a rede elétrica não chega ou cai toda hora.</p>
+      <a href="#" class="js-wa">Quero orçamento →</a>
+    </div>
+    <div class="card fade-up d1" data-tilt>
+      <div class="ico">🏭</div><h3>Empresas</h3>
+      <p>Abastecimento próprio e iluminação solar para galpões, pátios e áreas afastadas, com custo de energia zero.</p>
+      <a href="#" class="js-wa">Falar com especialista →</a>
+    </div>
+    <div class="card fade-up d2" data-tilt>
+      <div class="ico">🏛️</div><h3>Prefeituras e loteamentos</h3>
+      <p>Poços comunitários e iluminação pública solar para bairros, distritos e loteamentos novos.</p>
+      <a href="#" class="js-wa">Solicitar proposta →</a>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ===== CONFIG: troque pelo número real (só dígitos, com 55 + DDD) ===== */
+const WHATSAPP = '5500000000000';
+const MSG = 'Olá! Vi o site da Vitória Solar e quero um orçamento de poço com energia solar.';
+document.querySelectorAll('.js-wa').forEach(a => {
+  a.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(MSG)}`;
+  a.target = '_blank'; a.rel = 'noopener';
+});
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const touch  = matchMedia('(pointer: coarse)').matches;
+
+/* header com sombra + barra de progresso */
+const header = document.getElementById('site-header');
+const bar = document.createElement('div'); bar.className = 'scroll-progress'; document.body.prepend(bar);
+addEventListener('scroll', () => {
+  header.classList.toggle('scrolled', scrollY > 20);
+  bar.style.width = Math.min(scrollY / (document.body.scrollHeight - innerHeight) * 100, 100) + '%';
+}, { passive: true });
+
+/* brilho que segue o cursor */
+if (!touch && !reduce) {
+  const glow = document.createElement('div'); glow.className = 'cursor-glow'; document.body.appendChild(glow);
+  let mx = innerWidth / 2, my = innerHeight / 2, gx = mx, gy = my;
+  addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  (function loop() { gx += (mx - gx) * .07; gy += (my - gy) * .07;
+    glow.style.left = gx + 'px'; glow.style.top = gy + 'px'; requestAnimationFrame(loop); })();
+}
+
+/* aparecer ao rolar */
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+}), { threshold: .12 });
+document.querySelectorAll('.fade-up, .scale-in').forEach(el => io.observe(el));
+
+/* contadores */
+const co = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return; co.unobserve(e.target);
+  const el = e.target, alvo = +el.dataset.target, suf = el.dataset.suffix || '', t0 = performance.now();
+  (function step(t) { const p = Math.min((t - t0) / 1400, 1), v = alvo * (1 - Math.pow(1 - p, 3));
+    el.textContent = Math.floor(v) + suf; if (p < 1) requestAnimationFrame(step); })(t0);
+}), { threshold: .8 });
+document.querySelectorAll('.counter').forEach(c => co.observe(c));
+
+/* ===== CENA 3D: gira com o mouse (com suavização) ===== */
+(function () {
+  const wrap = document.getElementById('hero-3d-wrap'), scene = document.getElementById('scene');
+  const BASE_X = -16, BASE_Y = -24;
+  let tx = 0, ty = 0, cx = 0, cy = 0, t = 0;
+  if (!touch && !reduce) {
+    // escuta o hero inteiro, não só a cena: fica mais gostoso de mexer
+    document.getElementById('hero').addEventListener('mousemove', e => {
+      const r = wrap.getBoundingClientRect();
+      const nx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width)));
+      const ny = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height)));
+      tx = ny * -12; ty = nx * 30;
+    });
+    document.getElementById('hero').addEventListener('mouseleave', () => { tx = ty = 0; });
+  }
+  (function tick() {
+    t += .01;
+    // no celular (sem mouse) a cena balança sozinha, bem devagar
+    const autoY = (touch && !reduce) ? Math.sin(t) * 10 : 0;
+    cx += (tx - cx) * .08; cy += (ty + autoY - cy) * .08;
+    const rx = BASE_X + cx, ry = BASE_Y + cy;
+    scene.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    scene.style.setProperty('--rx', rx.toFixed(2));   // etiquetas e caixa d'água
+    scene.style.setProperty('--ry', ry.toFixed(2));   // usam isso pra ficar de frente
+    if (!reduce) requestAnimationFrame(tick);
+  })();
+})();
+
+/* ===== CARDS QUE INCLINAM ===== */
+if (!touch && !reduce) document.querySelectorAll('[data-tilt]').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    const rx = (.5 - y) * 10, ry = (x - .5) * 10;
+    card.classList.add('is-tilting');
+    card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px) scale(1.02)`;
+    card.style.boxShadow = `${-ry * 1.4}px ${rx * 1.4 + 16}px 40px rgba(0,0,0,.35)`;
+  });
+  card.addEventListener('mouseleave', () => { card.classList.remove('is-tilting'); card.style.transform = card.style.boxShadow = ''; });
+});
+
+/* ===== PARTÍCULAS NO FUNDO (luz do sol + gotas d'água) ===== */
+(function () {
+  const c = document.getElementById('hero-energy');
+  if (reduce || matchMedia('(max-width: 640px)').matches) { c.style.display = 'none'; return; }
+  const ctx = c.getContext('2d'), hero = document.getElementById('hero');
+  let w, h, ps = [], run = true, raf;
+  function resize() {
+    const d = Math.min(devicePixelRatio || 1, 2), r = hero.getBoundingClientRect();
+    w = r.width; h = r.height; c.width = w * d; c.height = h * d; c.style.width = w + 'px'; c.style.height = h + 'px';
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    ps = Array.from({ length: Math.min(60, Math.floor(w / 22)) }, () => ({
+      x: Math.random() * w, y: Math.random() * h, r: .6 + Math.random() * 1.9,
+      vx: (Math.random() - .5) * .25, vy: -.15 - Math.random() * .4, a: .15 + Math.random() * .5,
+      sol: Math.random() > .5
+    }));
+  }
+  function draw() {
+    if (!run) return;
+    ctx.clearRect(0, 0, w, h);
+    ps.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+      ctx.beginPath();
+      ctx.fillStyle = p.sol ? `rgba(255,180,60,${p.a})` : `rgba(92,200,255,${p.a * .85})`;
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    });
+    for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < i + 5 && j < ps.length; j++) {
+      const a = ps[i], b = ps[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < 90 && a.x > w * .45) {
+        ctx.strokeStyle = `rgba(255,170,60,${.07 * (1 - d / 90)})`;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+    }
+    raf = requestAnimationFrame(draw);
+  }
+  new IntersectionObserver(es => es.forEach(e => {
+    run = e.isIntersecting; if (run) { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }
+  }), { threshold: .05 }).observe(hero);
+  addEventListener('resize', resize, { passive: true });
+  resize(); raf = requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
